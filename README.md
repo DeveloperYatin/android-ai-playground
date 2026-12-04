@@ -1,6 +1,11 @@
-# Android AI Playground
+# Android AI Playground 🤖✨
 
-An Android Jetpack Compose playground for experimenting with **Firebase AI Logic (Gemini)**, **LLM sampling mechanics**, and **prompt engineering techniques** in a clean, testable architecture.
+A modern Jetpack Compose & Firebase AI Logic (Gemini) Android playground built to explore **streaming inference**, **LLM token sampling**, and **prompt engineering** in a clean, testable architecture.
+
+[![Android](https://img.shields.io/badge/Android-API%2024%E2%80%9337-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.3.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Firebase AI](https://img.shields.io/badge/Firebase%20AI-Gemini-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic)
 
 ---
 
