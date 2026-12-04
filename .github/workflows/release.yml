@@ -53,11 +53,11 @@ jobs:
           def run(cmd: list[str]) -> str:
               return subprocess.check_output(cmd, text=True).strip()
 
-          latest_tag = run(["git", "tag", "--list", "v[0-9]*.[0-9]*.[0-9]*", "--sort=-v:refname"])
+          latest_tag = run(["git", "tag", "--list", "[0-9]*.[0-9]*.[0-9]*", "--sort=-v:refname"])
           latest_tag = latest_tag.splitlines()[0] if latest_tag else ""
 
           if latest_tag:
-              match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", latest_tag)
+              match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", latest_tag)
               major, minor, patch = map(int, match.groups())
               log_range = f"{latest_tag}..HEAD"
           else:
@@ -115,7 +115,7 @@ jobs:
           else:
               next_version = f"{major}.{minor}.{patch + 1}"
 
-          tag_name = f"v{next_version}"
+          tag_name = next_version
           existing = subprocess.run(
               ["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag_name}"],
               stdout=subprocess.DEVNULL,
