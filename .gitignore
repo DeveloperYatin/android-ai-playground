@@ -22,3 +22,17 @@ local.properties
 *.jks
 *.keystore
 
+# Sensitive / environment / credential files
+google-services.json
+**/google-services.json
+*firebase-adminsdk*.json
+*service-account*.json
+.env
+.env.*
+secrets.properties
+keystore.properties
+*.p12
+*.pem
+*.key
+
+
