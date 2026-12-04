@@ -1,4 +1,4 @@
-# Android AI Playground 🤖✨
+# Android AI Playground
 
 A modern Jetpack Compose & Firebase AI Logic (Gemini) Android playground built to explore **streaming inference**, **LLM token sampling**, and **prompt engineering** in a clean, testable architecture.
 
