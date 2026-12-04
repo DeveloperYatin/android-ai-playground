@@ -104,3 +104,22 @@ Sensitive Firebase configuration files are intentionally excluded from version c
   ```bash
   ./gradlew connectedDebugAndroidTest
   ```
+
+---
+
+## Automated Releases (SemVer)
+
+This repository uses [`.github/workflows/release.yml`](.github/workflows/release.yml) to automate [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`) on pushes to `main` based on [Conventional Commits](https://www.conventionalcommits.org/):
+
+| Commit Prefix / Footer | Bump | Example (`2.6.9` →) |
+| :--- | :--- | :--- |
+| `BREAKING CHANGE:` or `type!:` (e.g. `feat!:`, `refactor!:`) | **MAJOR** (resets `MINOR` and `PATCH` to `0`) | `3.0.0` |
+| `feat:` / `feat(scope):` | **MINOR** (resets `PATCH` to `0`) | `2.7.0` |
+| `fix:`, `perf:`, `refactor:` | **PATCH** | `2.6.10` |
+| `docs:`, `chore:`, `ci:`, `test:`, `style:` | No release | — |
+
+When a release-worthy commit reaches `main` (or via manual **Actions → SemVer Release → Run workflow**):
+1. Updates `versionCode` (`+1`) and `versionName` in `app/build.gradle.kts`.
+2. Commits `chore(release): vX.Y.Z [skip ci]` and creates an annotated git tag `vX.Y.Z`.
+3. Publishes a **GitHub Release** with auto-generated release notes.
+
