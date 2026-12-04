@@ -1,1 +1,101 @@
-# android-ai-playground
+# Android AI Playground
+
+An Android Jetpack Compose playground for experimenting with **Firebase AI Logic (Gemini)**, **LLM sampling mechanics**, and **prompt engineering techniques** in a clean, testable architecture.
+
+---
+
+## Features & Screens
+
+### 1. Gemini Prompt Screen (`ui/prompt`)
+Interactive prompt runner backed by the Firebase AI Logic SDK (`GenerativeBackend.googleAI()`):
+- **Pre-flight token counting** via `countTokens` before streaming starts.
+- **Real-time streaming responses** with live **TTFT (Time To First Token)** and total elapsed duration metrics.
+- **Resilient retry & model fallback** across `gemini-2.5-flash` -> `gemini-3.5-flash-lite` -> `gemini-3.5-flash` on transient `503`/overload, `429`/quota, or server errors (with cancellation support).
+- **Thinking budget/level tuning** (`thinkingBudget = 0` for Gemini 2.5, `ThinkingLevel.MINIMAL` for Gemini 3.5).
+
+### 2. Sampling Playground (`ui/sampling`)
+Interactive offline visualizer demonstrating how LLM decoding parameters shape token selection:
+- **Temperature (`0.1` – `2.0`)**: Softmax logit scaling to sharpen or flatten candidate probabilities.
+- **Top-K (`1` – `6`)**: Keeps only the top `K` highest-probability candidate words.
+- **Top-P (`0.1` – `1.0`)**: Nucleus filtering based on cumulative probability mass.
+- **20-Draw Simulation**: Samples 20 weighted draws from the shortlisted distribution and displays live hit counts.
+
+### 3. Code Roast Screen (`ui/roast`)
+A prompt-engineering showcase that compares three prompting strategies on Kotlin snippets using `gemini-3.5-flash-lite`:
+- **Prompt Styles (`Style`)**:
+  - `PLAIN` — No system instruction.
+  - `PERSONA` — Senior Android engineer persona (`Prompts.persona`).
+  - `EXAMPLES` — Persona + few-shot input/output examples (`Prompts.examples`) enforcing a `Roast:` / `Fix:` / `Score:` format.
+- **Structured Output Parsing (`RoastParser`)**: Extracts the roast, Kotlin fix (stripping Markdown fences), and `0–10` score, with graceful fallback to plain streamed text.
+- **Shareable Roast Card**: Renders a styled roast card with animated score badge, captures it via Compose `GraphicsLayer` (`toImageBitmap()`), and shares it as a PNG using `FileProvider`.
+
+---
+
+## Tech Stack
+
+- **Language & Build**: Kotlin `2.3.20`, Android Gradle Plugin `9.0.1`, JVM 17, `compileSdk` / `targetSdk` 37, `minSdk` 24
+- **UI**: Jetpack Compose (BOM `2026.03.01`), Material 3, Edge-to-Edge
+- **Navigation**: Jetpack **Navigation 3** (`androidx.navigation3`, `@Serializable` `NavKey` routes)
+- **AI & Backend**: Firebase BoM `35.2.0` (`firebase-ai`, `firebase-appcheck-debug`)
+- **Testing**: JUnit 4, `kotlinx-coroutines-test`, Compose UI Test (`ui-test-junit4`), AndroidX Test
+
+---
+
+## Project Structure
+
+```text
+app/src/
+├── main/kotlin/com/example/ailearning/
+│   ├── MainActivity.kt                  # Edge-to-edge host & App Check initialization
+│   ├── Navigation.kt & NavigationKeys.kt # Navigation 3 back stack & routes
+│   ├── data/DataRepository.kt           # Starter repository sample
+│   └── ui/
+│       ├── main/                        # Starter template screen & ViewModel
+│       ├── prompt/                      # Gemini streaming, fallback, TTFT metrics
+│       ├── sampling/                    # Temperature / Top-K / Top-P playground
+│       ├── roast/                       # Code roast styles, parser & shareable card
+│       └── theme/                       # Material 3 colors, typography & theme
+├── debug/ & release/                    # Build-variant AppCheckSetup
+├── test/                                # JVM unit tests (ViewModels, Sampler, RoastParser)
+└── androidTest/                         # Compose UI instrumented tests
+```
+
+---
+
+## Local Setup
+
+Sensitive Firebase configuration files are intentionally excluded from version control (`.gitignore`). Before building locally:
+
+1. **Firebase Project & `google-services.json`**
+   - Create/select a Firebase project in the Firebase Console and enable **Firebase AI Logic** (Gemini Developer API).
+   - Register an Android app with package name `com.devyatin.ailearning`.
+   - Download `google-services.json` and place it at:
+     ```text
+     app/google-services.json
+     ```
+
+2. **Firebase App Check Debug Token (`local.properties`)**
+   - `app/build.gradle.kts` reads `firebase.appcheck.debug.token` from `local.properties` for debug builds:
+     ```properties
+     sdk.dir=/path/to/Android/sdk
+     firebase.appcheck.debug.token=YOUR_DEBUG_TOKEN_UUID
+     ```
+   - Register that debug token in **Firebase Console → App Check** so debug requests succeed.
+
+3. **Build & Run**
+   ```bash
+   ./gradlew assembleDebug
+   ```
+
+---
+
+## Running Tests
+
+- **Unit tests** (`PromptViewModelTest`, `SamplingViewModelTest`, `SamplerTest`, `RoastViewModelTest`, `RoastParserTest`, `MainScreenViewModelTest`):
+  ```bash
+  ./gradlew testDebugUnitTest
+  ```
+- **Instrumented Compose UI tests** (requires an emulator or connected device):
+  ```bash
+  ./gradlew connectedDebugAndroidTest
+  ```
